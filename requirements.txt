@@ -1,9 +1,9 @@
 flask
-scikit-learn
+gunicorn
+pandas
 numpy
 scipy
-pandas
+scikit-learn
 joblib
 rapidfuzz
-
-gunicorn
+plotly

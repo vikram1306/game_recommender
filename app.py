@@ -259,3 +259,6 @@ if __name__ == "__main__":
     port = random.randint(3000, 8999)
     print(f"Running at http://127.0.0.1:{port}")
     app.run(debug=True, host="0.0.0.0", port=port)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
