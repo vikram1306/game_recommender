@@ -1,0 +1,9 @@
+flask
+scikit-learn
+numpy
+scipy
+pandas
+joblib
+rapidfuzz
+
+gunicorn

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Discover — Gamers Republic{% endblock %}
+{% block body %}
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-brand">
+    <span class="brand-icon">🎮</span>
+    <div>
+      <span class="brand-name">GAMERS<span class="brand-accent">REPUBLIC</span></span>
+      <div class="brand-tagline">Where all gamers unite</div>
+    </div>
+  </div>
+  <div class="header-user">
+    {% if ml_ready %}
+      <span class="ml-badge" title="TF-IDF + KNN recommendations active">⚡ ML Active</span>
+    {% endif %}
+    <span class="user-name">{{ session['user'] }}</span>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="discover-main">
+<div class="bg-shapes"><span></span><span></span><span></span><span></span></div>
+  <div class="discover-container">
+
+    <div class="page-hero">
+      <h1 class="page-title">Discover <span class="accent-text">Games</span></h1>
+      <p class="page-subtitle">Search any game — powered by ML recommendations</p>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+      <div class="search-box" id="searchBox">
+        <span class="search-icon">🔍</span>
+        <input id="gameInput" type="text" placeholder="Search any game…" autocomplete="off"/>
+        <button id="searchBtn" class="btn-search">Search</button>
+      </div>
+      <ul id="suggestions" class="suggestions-list"></ul>
+    </div>
+
+    <!-- RESULTS -->
+    <section id="resultsSection">
+      <div id="gameInfo"></div>
+
+      <div id="recsWrap" style="display:none">
+        <div class="recs-header">
+          <h3 class="recs-title" id="recommendationTitle"></h3>
+          <span class="recs-badge" id="recsBadge"></span>
+        </div>
+        <div id="recommendations" class="recs-grid"></div>
+      </div>
+    </section>
+
+  <div class="popular-searches"><button onclick="quickSearch('GTA V')">GTA V</button><button onclick="quickSearch('RDR2')">RDR2</button><button onclick="quickSearch('Elden Ring')">Elden Ring</button></div>
+</div>
+</main>
+<script>function quickSearch(v){document.getElementById('gameInput').value=v;document.getElementById('searchBtn').click();}</script>
+
+{% endblock %}

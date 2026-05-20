@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Insights — {{ game.Title }}{% endblock %}
+{% block body %}
+<header class="site-header">
+  <div class="header-brand">
+    <span class="brand-icon">🎮</span>
+    <div>
+      <span class="brand-name">GAMERS<span class="brand-accent">REPUBLIC</span></span>
+      <div class="brand-tagline">ML Powered Recommendation Dashboard</div>
+    </div>
+  </div>
+  <div class="header-user">
+    <a href="/discover" class="btn-logout">← Back</a>
+  </div>
+</header>
+
+<main class="discover-main">
+<div class="discover-container">
+  <div class="page-hero">
+    <h1 class="page-title">{{ game.Title }}</h1>
+    <p class="page-subtitle">{{ game["Game Description"][:320] }}</p>
+  </div>
+
+  <div class="insights-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:2rem">
+    <div class="insight-card"><h3>Total Games</h3><h1>{{ stats.total_games }}</h1></div>
+    <div class="insight-card"><h3>Recommendations Found</h3><h1>{{ stats.recommendation_count }}</h1></div>
+    <div class="insight-card"><h3>Developer Games</h3><h1>{{ stats.developer_games }}</h1></div>
+    <div class="insight-card"><h3>ML Status</h3><h1>{{ 'ACTIVE' if stats.ml_enabled else 'FALLBACK' }}</h1></div>
+  </div>
+
+  <div class="insight-card" style="margin-bottom:2rem">
+    
+    <p><strong>Developer:</strong> {{ game['Developer'] }}</p>
+    <p><strong>Publisher:</strong> {{ game['Publisher'] }}</p>
+    <p><strong>Release Date:</strong> {{ game['Release Date'] }}</p>
+    <p><strong>Tags:</strong> {{ game['Popular Tags'] }}</p>
+  </div>
+
+  <div class="insight-card">
+    <h2 style="margin-bottom:1rem">Recommendation Explorer</h2>
+    <div id="react-root"></div>
+  </div>
+
+  <div class="insight-card" style="margin-top:2rem">
+    <h2 style="margin-bottom:1rem">Genre Distribution</h2>
+    <div style="display:flex;flex-direction:column;gap:10px">
+    {% for tag in tags[:8] %}
+      <div>
+        <div style="display:flex;justify-content:space-between"><span>{{tag}}</span><span>{{ 100-(loop.index0*8) }}%</span></div>
+        <div style="height:10px;background:#111;border-radius:20px;overflow:hidden">
+          <div style="height:100%;width:{{ 100-(loop.index0*8) }}%;background:linear-gradient(90deg,#00eaff,#8a2eff)"></div>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+
+  <div class="insight-card" style="margin-top:2rem">
+  <h2 style="margin-bottom:1rem">Recommended Games</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px">
+  {% for rec in recommendations %}
+    <div style="padding:16px;border:1px solid #1f3555;border-radius:16px;background:#08111f">
+      <h3>{{ rec.Title }}</h3>
+      <p>{{ rec.Developer }}</p>
+      <p>Match Score: {{ (rec.similarity*100)|int }}%</p>
+    </div>
+  {% endfor %}
+  </div>
+  </div>
+</div>
+</main>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script>
+const recommendations = {{ recommendations|tojson }};
+const tags = {{ tags|tojson }};
+
+function App(){
+  const [query,setQuery] = React.useState('');
+  const filtered = recommendations.filter(r => r.Title.toLowerCase().includes(query.toLowerCase()));
+
+  return React.createElement('div', {}, [
+    React.createElement('input', {
+      value: query,
+      onChange: e => setQuery(e.target.value),
+      placeholder: 'Filter recommendations...',
+      style: {
+        width:'100%',padding:'12px',marginBottom:'16px',background:'#08111f',
+        color:'white',border:'1px solid #00eaff',borderRadius:'10px'
+      }
+    }),
+    React.createElement('div', {style:{display:'flex',gap:'10px',flexWrap:'wrap',marginBottom:'18px'}},
+      tags.map(tag => React.createElement('span', {
+        key:tag,
+        style:{background:'#00eaff22',padding:'8px 12px',borderRadius:'20px'}
+      }, tag))
+    ),
+    ...filtered.map(game => React.createElement('div', {
+      key: game.id,
+      style:{padding:'14px',marginBottom:'12px',border:'1px solid #1e3550',borderRadius:'12px'}
+    }, [
+      React.createElement('h3', {}, game.Title),
+      React.createElement('p', {}, 'Similarity Score: ' + game.similarity),
+      React.createElement('p', {}, game['Popular Tags'])
+    ]))
+  ]);
+}
+
+ReactDOM.createRoot(document.getElementById('react-root')).render(React.createElement(App));
+</script>
+{% endblock %}
